@@ -15,6 +15,7 @@ if (!defined('ABSPATH')) {
 // Define plugin directory constant
 define('SLP_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SLP_PLUGIN_DIR', plugin_dir_path(__FILE__));
+define('SLP_PLUGIN_VERSION', time());
 
 // 1. Register and enqueue CSS + JS (only when shortcode is used)
 function slp_enqueue_assets() {
@@ -27,7 +28,7 @@ function slp_enqueue_assets() {
                 'slp-landing-style',
                 SLP_PLUGIN_URL . 'assets/css/landing-style.css',
                 array(),
-                '1.0.1'
+                SLP_PLUGIN_VERSION
             );
         }
 
@@ -37,7 +38,7 @@ function slp_enqueue_assets() {
                 'slp-landing-script',
                 SLP_PLUGIN_URL . 'assets/js/landing-script.js',
                 array('jquery'), // works with jQuery 1.12.x
-                '1.0.1',
+                SLP_PLUGIN_VERSION,
                 true
             );
         }
