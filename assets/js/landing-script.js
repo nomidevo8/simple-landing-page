@@ -1,319 +1,196 @@
 jQuery(document).ready(function($) {
-    'use strict';
 
-    // ============================================
-    // GO DIGITAL - E-brochure & QR Code Calculator
-    // ============================================
-    function initDigitalCalculator() {
-        const $digitalSection = $('.go-digital-calculator');
-        if ($digitalSection.length === 0) return;
+    // --- State ---
+    var cart = []; // Array of objects: { id, name, price, isSub, term }
 
-        const $qtyInput = $digitalSection.find('.digital-qty-input');
-        const $qtyMinus = $digitalSection.find('.digital-qty-minus');
-        const $qtyPlus = $digitalSection.find('.digital-qty-plus');
-        const $addBtn = $digitalSection.find('.digital-add-btn');
-        const $totalCost = $digitalSection.find('.digital-total-cost');
-        const $setupFee = $digitalSection.find('.digital-setup-fee');
-
-        const PRICE_PER_LINK = 2; // £2 per link
-        const SETUP_FEE = 40; // £40 setup fee
-
-        function updateDigitalTotal() {
-            const qty = parseInt($qtyInput.val()) || 0;
-            const linksCost = qty * PRICE_PER_LINK;
-            const total = linksCost + SETUP_FEE;
-            
-            $totalCost.text('£' + total.toFixed(2));
-            $setupFee.text('£' + SETUP_FEE);
+    // --- Format Currency ---
+    function formatMoney(amount) {
+        // Returns string like "£220" or "£16.46"
+        var val = parseFloat(amount).toFixed(2);
+        if (val.endsWith('.00')) {
+            val = val.substring(0, val.length - 3);
         }
-
-        $qtyMinus.on('click', function(e) {
-            e.preventDefault();
-            let val = parseInt($qtyInput.val()) || 0;
-            if (val > 1) {
-                $qtyInput.val(val - 1);
-                updateDigitalTotal();
-            }
-        });
-
-        $qtyPlus.on('click', function(e) {
-            e.preventDefault();
-            let val = parseInt($qtyInput.val()) || 0;
-            $qtyInput.val(val + 1);
-            updateDigitalTotal();
-        });
-
-        $qtyInput.on('change input', function() {
-            let val = parseInt($(this).val()) || 1;
-            if (val < 1) val = 1;
-            $(this).val(val);
-            updateDigitalTotal();
-        });
-
-        $addBtn.on('click', function(e) {
-            e.preventDefault();
-            const qty = parseInt($qtyInput.val()) || 0;
-            alert('Added ' + qty + ' e-brochure links to cart!');
-        });
-
-        updateDigitalTotal();
+        return '£' + val;
     }
 
-    // ============================================
-    // GO LIVE - Subscription Plans Calculator
-    // ============================================
-    function initLiveCalculator() {
-        const $liveSection = $('.go-live-calculator');
-        if ($liveSection.length === 0) return;
-
-        const $planCards = $liveSection.find('.live-plan-card');
-        const $addBtns = $liveSection.find('.live-plan-add-btn');
-        const $summaryTotal = $liveSection.find('.live-summary-total');
-        const $summaryDetails = $liveSection.find('.live-summary-details');
-
-        let selectedPlan = null;
-
-        $planCards.on('click', function() {
-            $planCards.removeClass('selected');
-            $(this).addClass('selected');
-            
-            selectedPlan = {
-                name: $(this).find('.live-plan-name').text(),
-                price: $(this).find('.live-plan-price').text(),
-                duration: $(this).data('duration')
-            };
-
-            updateLiveSummary();
-        });
-
-        $addBtns.on('click', function(e) {
-            e.preventDefault();
-            const $card = $(this).closest('.live-plan-card');
-            $card.click();
-            
-            if (selectedPlan) {
-                alert('Selected plan: ' + selectedPlan.name + ' at ' + selectedPlan.price);
-            }
-        });
-
-        function updateLiveSummary() {
-            if (selectedPlan) {
-                $summaryTotal.text(selectedPlan.price);
-                $summaryDetails.html(
-                    '<div class="summary-row">' +
-                    '<span>' + selectedPlan.name + '</span>' +
-                    '<span>' + selectedPlan.price + '</span>' +
-                    '</div>'
-                );
-            }
-        }
+    // --- Calculation Functions ---
+    
+    // Links Calculator
+    function updateLinkPrice() {
+        var qty = parseInt($('#link-qty').val()) || 0;
+        var base = parseFloat($('#add-links').data('base-price')) || 2;
+        var price = qty * base;
+        $('#link-price').text(formatMoney(price));
     }
 
-    // ============================================
-    // GO DESIGN - Design Service Calculator
-    // ============================================
-    function initDesignCalculator() {
-        const $designSection = $('.go-design-calculator');
-        if ($designSection.length === 0) return;
-
-        const $standardQty = $designSection.find('.design-standard-qty');
-        const $standardMinus = $designSection.find('.design-standard-minus');
-        const $standardPlus = $designSection.find('.design-standard-plus');
-        const $standardPrice = $designSection.find('.design-standard-price');
-        const $standardAdd = $designSection.find('.design-standard-add');
-
-        const $premiumQty = $designSection.find('.design-premium-qty');
-        const $premiumMinus = $designSection.find('.design-premium-minus');
-        const $premiumPlus = $designSection.find('.design-premium-plus');
-        const $premiumPrice = $designSection.find('.design-premium-price');
-        const $premiumAdd = $designSection.find('.design-premium-add');
-
-        const STANDARD_PRICE = 220;
-        const PREMIUM_PRICE = 360;
-
-        function updateDesignPrice($qty, $price, unitPrice) {
-            const qty = parseInt($qty.val()) || 4;
-            const total = qty * unitPrice;
-            $price.text('£' + total);
-        }
-
-        // Standard design controls
-        $standardMinus.on('click', function(e) {
-            e.preventDefault();
-            let val = parseInt($standardQty.val()) || 4;
-            if (val > 4) {
-                $standardQty.val(val - 4);
-                updateDesignPrice($standardQty, $standardPrice, STANDARD_PRICE);
-            }
-        });
-
-        $standardPlus.on('click', function(e) {
-            e.preventDefault();
-            let val = parseInt($standardQty.val()) || 4;
-            $standardQty.val(val + 4);
-            updateDesignPrice($standardQty, $standardPrice, STANDARD_PRICE);
-        });
-
-        $standardQty.on('change input', function() {
-            let val = parseInt($(this).val()) || 4;
-            if (val < 4) val = 4;
-            // Round to nearest multiple of 4
-            val = Math.round(val / 4) * 4;
-            $(this).val(val);
-            updateDesignPrice($standardQty, $standardPrice, STANDARD_PRICE);
-        });
-
-        $standardAdd.on('click', function(e) {
-            e.preventDefault();
-            const qty = parseInt($standardQty.val()) || 4;
-            alert('Added Standard Design (' + qty + ' pages) to cart!');
-        });
-
-        // Premium design controls
-        $premiumMinus.on('click', function(e) {
-            e.preventDefault();
-            let val = parseInt($premiumQty.val()) || 4;
-            if (val > 4) {
-                $premiumQty.val(val - 4);
-                updateDesignPrice($premiumQty, $premiumPrice, PREMIUM_PRICE);
-            }
-        });
-
-        $premiumPlus.on('click', function(e) {
-            e.preventDefault();
-            let val = parseInt($premiumQty.val()) || 4;
-            $premiumQty.val(val + 4);
-            updateDesignPrice($premiumQty, $premiumPrice, PREMIUM_PRICE);
-        });
-
-        $premiumQty.on('change input', function() {
-            let val = parseInt($(this).val()) || 4;
-            if (val < 4) val = 4;
-            // Round to nearest multiple of 4
-            val = Math.round(val / 4) * 4;
-            $(this).val(val);
-            updateDesignPrice($premiumQty, $premiumPrice, PREMIUM_PRICE);
-        });
-
-        $premiumAdd.on('click', function(e) {
-            e.preventDefault();
-            const qty = parseInt($premiumQty.val()) || 4;
-            alert('Added Premium Design (' + qty + ' pages) to cart!');
-        });
-
-        // Initialize prices
-        updateDesignPrice($standardQty, $standardPrice, STANDARD_PRICE);
-        updateDesignPrice($premiumQty, $premiumPrice, PREMIUM_PRICE);
+    // Design Calculator
+    function updateDesignPrice(type) {
+        var qty = parseInt($('#design-' + type + '-qty').val()) || 0;
+        var base = parseFloat($('#add-design-' + type).data('base-price')) || 0;
+        var total = qty * base;
+        $('#design-' + type + '-price').text(formatMoney(total));
     }
 
-    // ============================================
-    // GO PRINT - Print Brochure Calculator
-    // ============================================
-    function initPrintCalculator() {
-        const $printSection = $('.go-print-calculator');
-        if ($printSection.length === 0) return;
+    // --- Event Listeners: Quantity Controls ---
+    $('.dev-qty-btn.plus').on('click', function() {
+        var input = $(this).siblings('input');
+        var step = parseInt(input.attr('step')) || 1;
+        var val = parseInt(input.val()) || 0;
+        input.val(val + step).trigger('change');
+    });
 
-        const $sizeSelect = $printSection.find('.print-size-select');
-        const $orientationSelect = $printSection.find('.print-orientation-select');
-        const $coverStock = $printSection.find('.print-cover-stock');
-        const $coverLaminate = $printSection.find('.print-cover-laminate');
-        const $innerStock = $printSection.find('.print-inner-stock');
-        const $pagesSelect = $printSection.find('.print-pages-select');
-        const $qtySelect = $printSection.find('.print-qty-select');
-        const $embellishment = $printSection.find('.print-embellishment');
-        const $totalPrice = $printSection.find('.print-total-price');
-        const $addBtn = $printSection.find('.print-add-btn');
-
-        function calculatePrintTotal() {
-            // Base price calculation (simplified)
-            let basePrice = 220;
-            const pages = parseInt($pagesSelect.val()) || 4;
-            const qty = parseInt($qtySelect.val()) || 100;
-            
-            // Price increases with pages and quantity
-            basePrice += (pages / 4) * 20;
-            basePrice += (qty / 100) * 10;
-
-            // Add embellishment cost if selected
-            if ($embellishment.val() !== 'none') {
-                basePrice += 50;
-            }
-
-            $totalPrice.text('£' + basePrice.toFixed(0));
-        }
-
-        // Bind change events
-        $sizeSelect.on('change', calculatePrintTotal);
-        $orientationSelect.on('change', calculatePrintTotal);
-        $coverStock.on('change', calculatePrintTotal);
-        $coverLaminate.on('change', calculatePrintTotal);
-        $innerStock.on('change', calculatePrintTotal);
-        $pagesSelect.on('change', calculatePrintTotal);
-        $qtySelect.on('change', calculatePrintTotal);
-        $embellishment.on('change', calculatePrintTotal);
-
-        $addBtn.on('click', function(e) {
-            e.preventDefault();
-            const config = {
-                size: $sizeSelect.val(),
-                orientation: $orientationSelect.val(),
-                pages: $pagesSelect.val(),
-                quantity: $qtySelect.val()
-            };
-            alert('Added print brochure to cart!\nPages: ' + config.pages + '\nQuantity: ' + config.quantity);
-        });
-
-        calculatePrintTotal();
-    }
-
-    // ============================================
-    // Initialize All Calculators
-    // ============================================
-    initDigitalCalculator();
-    initLiveCalculator();
-    initDesignCalculator();
-    initPrintCalculator();
-
-    // ============================================
-    // Smooth Scroll for Navigation Links
-    // ============================================
-    $('a[href^="#"]').on('click', function(e) {
-        const target = $(this.getAttribute('href'));
-        if (target.length) {
-            e.preventDefault();
-            $('html, body').stop().animate({
-                scrollTop: target.offset().top - 100
-            }, 600);
+    $('.dev-qty-btn.minus').on('click', function() {
+        var input = $(this).siblings('input');
+        var step = parseInt(input.attr('step')) || 1;
+        var min = parseInt(input.attr('min')) || 0;
+        var val = parseInt(input.val()) || 0;
+        if (val - step >= min) {
+            input.val(val - step).trigger('change');
         }
     });
 
-    // ============================================
-    // Form Validation (if you have contact forms)
-    // ============================================
-    $('.brochure-contact-form').on('submit', function(e) {
+    // Inputs Change
+    $('#link-qty').on('change keyup', updateLinkPrice);
+    
+    $('#design-std-qty').on('change keyup', function() {
+        updateDesignPrice('std');
+    });
+    
+    $('#design-prem-qty').on('change keyup', function() {
+        updateDesignPrice('prem');
+    });
+
+
+    // --- Add to Cart Logic ---
+
+    // Generic Add Handler
+    $('.dev-btn-add').on('click', function(e) {
         e.preventDefault();
-        
-        const $form = $(this);
-        const formData = new FormData(this);
-        
-        // Basic validation
-        let isValid = true;
-        $form.find('[required]').each(function() {
-            if (!$(this).val()) {
-                isValid = false;
-                $(this).addClass('error');
-            } else {
-                $(this).removeClass('error');
-            }
-        });
+        var btn = $(this);
+        var id = btn.attr('id') || 'item-' + Date.now();
+        var name = btn.data('name');
+        var price = parseFloat(btn.data('price')) || 0;
+        var isSub = btn.data('sub') === true; // Monthly subscription
+        var term = btn.data('term') || '';
 
-        if (!isValid) {
-            alert('Please fill in all required fields.');
-            return false;
+        // Logic for Dynamic Items (where price depends on input)
+        if (btn.attr('id') === 'add-links') {
+            var qty = parseInt($('#link-qty').val()) || 0;
+            if (qty === 0) return;
+            price = qty * parseFloat(btn.data('base-price'));
+            name = 'Interactive Links (' + qty + ')';
+            id = 'links-' + Date.now(); 
+        }
+        else if (btn.attr('id') === 'add-design-std') {
+            var qty = parseInt($('#design-std-qty').val()) || 0;
+            var base = parseFloat(btn.data('base-price'));
+            price = qty * base;
+            name = 'Artwork graphic design (Std - ' + qty + 'pg)';
+            id = 'design-std-' + Date.now();
+        }
+        else if (btn.attr('id') === 'add-design-prem') {
+            var qty = parseInt($('#design-prem-qty').val()) || 0;
+            var base = parseFloat(btn.data('base-price'));
+            price = qty * base;
+            name = 'Artwork graphic design (Prem - ' + qty + 'pg)';
+            id = 'design-prem-' + Date.now();
+        }
+        // Logic for Print (Optional: read selects)
+        else if (btn.attr('id') === 'add-print') {
+            id = 'print-' + Date.now();
+            // Just basic add for now as per instructions "I can change formulas"
         }
 
-        // You can add AJAX submission here
-        alert('Form submitted successfully!');
-        $form[0].reset();
+        // Special logic for Subscription: Only allow one "Go Live" plan at a time
+        if (isSub) {
+            // Remove existing plan if exists
+            cart = cart.filter(function(item) { return !item.isSub; });
+        }
+
+        // Add to state
+        cart.push({
+            id: id,
+            name: name,
+            price: price,
+            isSub: isSub,
+            term: term
+        });
+
+        renderCart();
+        
+        // Visual feedback
+        var originalText = btn.text();
+        btn.text('Added!');
+        setTimeout(function() { btn.text(originalText); }, 1000);
     });
+
+
+    // --- Render Cart ---
+    function renderCart() {
+        var container = $('#cart-items');
+        container.empty();
+
+        var totalOneOff = 0;
+        var totalMonthly = 0;
+        var monthlyTerm = '';
+
+        if (cart.length === 0) {
+            container.html('<div class="dev-empty-cart">Select items above to add them here.</div>');
+            $('#sub-row-oneoff').hide();
+            $('#sub-row-monthly').hide();
+            $('#grand-total').text('£0');
+            return;
+        }
+
+        cart.forEach(function(item, index) {
+            if (item.isSub) {
+                totalMonthly += item.price;
+                monthlyTerm = item.term;
+            } else {
+                totalOneOff += item.price;
+            }
+
+            var displayPrice = formatMoney(item.price);
+            if (item.isSub) displayPrice += ' /mo';
+
+            var html = '<div class="dev-cart-item">';
+            html += '<span class="dev-cart-item-name">' + item.name + '</span>';
+            html += '<span>' + displayPrice + 
+                    ' <span class="dev-cart-item-remove" data-index="' + index + '">×</span></span>';
+            html += '</div>';
+            container.append(html);
+        });
+
+        // Totals
+        $('#total-oneoff').text(formatMoney(totalOneOff));
+        // The Grand Total usually shows the one-off payment due now.
+        $('#grand-total').text(formatMoney(totalOneOff));
+
+        if (totalMonthly > 0) {
+            $('#sub-row-oneoff').show(); 
+            $('#sub-row-monthly').show();
+            // In the summary screenshot, the monthly price is shown but the term is "12 month"
+            // We'll show Price/mo for clarity, or just the term if mimicking screenshot exactly.
+            // Screenshot says: "Go live service (Payment plan pending) ... 12 month"
+            // But we need to show the price somewhere? The screenshot puts price in a separate column or assumes user knows.
+            // I'll format as: "£16.46/mo (12 month)"
+            $('#total-monthly').text(formatMoney(totalMonthly) + '/mo (' + monthlyTerm + ')');
+        } else {
+            $('#sub-row-oneoff').hide(); 
+            $('#sub-row-monthly').hide();
+        }
+    }
+
+    // --- Remove Item ---
+    $(document).on('click', '.dev-cart-item-remove', function() {
+        var index = $(this).data('index');
+        cart.splice(index, 1);
+        renderCart();
+    });
+
+    // --- Initial Calculations ---
+    if ($('#link-qty').length) updateLinkPrice();
+    if ($('#design-std-qty').length) updateDesignPrice('std');
+    if ($('#design-prem-qty').length) updateDesignPrice('prem');
+
 });
