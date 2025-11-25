@@ -684,56 +684,62 @@ a.dev-main-link {
 @media (max-width: 768px) {
 
   .dev-header-container {
-    flex-direction: column;
+    flex-direction: column !important;
     gap: 10px;
     text-align: center;
     background-position-x: 18%;
   }
   .dev-tagline-container p{
-        font-size: 16.5px;
-    line-height: 26px;
-    text-align: center;
+        font-size: 16.5px !important;
+    line-height: 26px !important;
+    text-align: center !important;
   }
   .dev-hero-content p{
-        font-size: 18px;
+        font-size: 18px !important;
 
   }
+  .dev-card-header {
+    font-size: 18px !important;
+  }
+  .dev-hero-content h1{
+        font-size: 43px !important;
+  }
   .dev-section-desc{
-    font-size: 16px;
+    font-size: 16px !important;
   }
   .dev-cta-banner{
-      font-size: 16px;
-      text-align: center;
+      font-size: 16px !important;
+      text-align: center !important;
   }
   .dev-cta-banner img{
     height: 41px !important;
-    position: absolute;
-    top: 31px;
-    left: 0px;
+    position: absolute !important;
+    top: 31px !important;
+    left: 0px !important;
   }
   .dev-card-actions{
-    justify-content: center;
+    justify-content: center !important;
   }
   .dev-design-grid{
-    gap: 10px;
+    gap: 10px !important;
   }
   section.dev-main-form p{
-    text-align: center;
+    text-align: center !important;
   }
   .dev-main-link-section{
-    justify-content: center;
+    justify-content: center !important;
   }
 
   .dev-section-title{
-        text-align: center;
+        text-align: center !important;
   }
   .dev-section{
-    text-align: center;
+    text-align: center !important;
   }
 
 
   .dev-hero-content h2 {
-    font-size: 12px;
+    font-size: 12px !important;
   }
 
   .dev-features {
